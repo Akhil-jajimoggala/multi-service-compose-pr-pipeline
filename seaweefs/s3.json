@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "dev-admin",
+      "credentials": [
+        {
+          "accessKey": "seaweedadmin",
+          "secretKey": "seaweedadminpassword"
+        }
+      ],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: practice-postgres
+    environment:
+      POSTGRES_USER: devuser
+      POSTGRES_PASSWORD: devpass
+      POSTGRES_DB: practicedb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U devuser -d practicedb"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: practice-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.79
+    container_name: practice-seaweedfs
+    ports:
+      - "8333:8333"   # S3 API
+      - "8888:8888"   # Filer Web UI
+      - "9333:9333"   # Master UI
+    volumes:
+      - seaweedfs_data:/data
+    command: server -ip=0.0.0.0 -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=512
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9333/cluster/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  db-checker:
+    build: ./app
+    container_name: practice-db-checker
+    environment:
+      DATABASE_URL: postgresql://devuser:devpass@postgres:5432/practicedb
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+  seaweedfs_data:
