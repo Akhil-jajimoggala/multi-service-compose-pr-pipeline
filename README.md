@@ -13,4 +13,3 @@ A lightweight, containerized local infrastructure stack and CI pipeline built to
 ```bash
 docker compose up -d --build
 docker compose logs db-checker
-
